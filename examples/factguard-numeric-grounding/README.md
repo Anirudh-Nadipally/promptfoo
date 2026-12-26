@@ -55,7 +55,9 @@ assert:
         units_sold: ['units', 'sold']
 ```
 
-The source data comes from the first of `config.source` (an inline object or JSON string), `config.source_file` (a path), or `vars.source`. Set `config.source_var` to read a different variable. A variable loaded with `file://data.json` works.
+The assertion checks `config.source` (an inline object or JSON string), then `config.source_file`, then `vars.source`. Set `config.source_var` to read a different variable.
+
+Python resolves a relative `config.source_file` path from the directory where you run the eval. If you run the same config from different directories, use an absolute path or set `source: file://data/store.json` under `vars` as this example does. Promptfoo resolves that file relative to the config.
 
 ## Limits
 
