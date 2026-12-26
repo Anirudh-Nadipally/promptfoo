@@ -77,20 +77,24 @@ def get_assert(output: Any, context: dict[str, Any]) -> dict[str, Any]:
     text = output if isinstance(output, str) else json.dumps(output)
     report = checker.check(text)
 
-    grounded = len(report.verdicts) - len(report.flagged)
+    total = len(report.verdicts)
+    flagged = report.flagged
+    grounded = total - len(flagged)
     details = []
-    for verdict in report.flagged:
+    for verdict in flagged:
         if verdict.status == "contradicted":
             details.append(f"{verdict.claim}: data says {verdict.hint}")
         else:
             details.append(f"{verdict.claim}: not in data")
-    reason = f"factguard: {grounded}/{len(report.verdicts)} numeric claims grounded"
+    reason = f"factguard: {grounded}/{total} numeric claims grounded"
     if details:
         reason += "; " + "; ".join(details)
 
+    # Compare the direct fraction: 1 - 4 / 5 falls just below 0.2.
+    # Keep Factguard's four-place score for reports and named metrics.
     score = round(report.score, 4)
     return {
-        "pass": report.score >= fail_under,
+        "pass": total == 0 or grounded / total >= fail_under,
         "score": score,
         "reason": reason,
         "namedScores": {"numeric_grounding": score},

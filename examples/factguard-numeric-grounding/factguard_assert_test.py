@@ -53,6 +53,22 @@ class FactguardAssertTest(unittest.TestCase):
         self.assertTrue(result["pass"], result["reason"])
         self.assertEqual(result["score"], 0.5)
 
+    def test_fail_under_compares_the_fraction_before_rounding(self):
+        for total, threshold, expected in (
+            (5, 0.2, True),
+            (5, 0.20000000000000004, False),
+            (3, 0.3333, True),
+            (3, 0.33333333333333337, False),
+        ):
+            with self.subTest(total=total, threshold=threshold):
+                text = "The store had 42 orders." + " It had 75 orders." * (total - 1)
+                result = get_assert(
+                    text,
+                    context({"source": {"orders": 42}}, {"fail_under": threshold}),
+                )
+                self.assertIn(f"1/{total} numeric claims grounded", result["reason"])
+                self.assertEqual(result["pass"], expected)
+
     def test_rejects_invalid_minimum_scores(self):
         for threshold in (-0.1, 1.1, float("nan")):
             with (
